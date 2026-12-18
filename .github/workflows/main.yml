@@ -1,0 +1,52 @@
+name: Build unsigned IPA
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build:
+    runs-on: macos-15
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Cache OpenSSL
+        id: openssl-cache
+        uses: actions/cache@v4
+        with:
+          path: Vendor/openssl
+          key: openssl-3.0.15-ios64-${{ hashFiles('Scripts/build_openssl.sh') }}
+
+      - name: Build OpenSSL for iOS
+        if: steps.openssl-cache.outputs.cache-hit != 'true'
+        run: ./Scripts/build_openssl.sh
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        run: xcodegen generate
+
+      - name: Build (unsigned)
+        run: |
+          xcodebuild \
+            -project EntSign.xcodeproj \
+            -scheme EntSign \
+            -configuration Release \
+            -sdk iphoneos \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: Package IPA
+        run: |
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/EntSign.app Payload/
+          zip -qry EntSign-unsigned.ipa Payload
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EntSign-unsigned-ipa
+          path: EntSign-unsigned.ipa
