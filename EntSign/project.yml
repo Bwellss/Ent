@@ -1,0 +1,54 @@
+name: EntSign
+options:
+  bundleIdPrefix: com.entsign
+  deploymentTarget:
+    iOS: "16.0"
+settings:
+  base:
+    SWIFT_VERSION: "5.0"
+    CLANG_CXX_LANGUAGE_STANDARD: gnu++11
+    CLANG_CXX_LIBRARY: libc++
+    GCC_WARN_INHIBIT_ALL_WARNINGS: YES
+targets:
+  EntSign:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources/App
+      - path: Sources/CZsign
+        excludes:
+          - "LICENSE-zsign.txt"
+    info:
+      path: Sources/App/Info.plist
+      properties:
+        CFBundleDisplayName: EntSign
+        UILaunchScreen: {}
+        UIFileSharingEnabled: true
+        LSSupportsOpeningDocumentsInPlace: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+        UISupportedInterfaceOrientations~ipad:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: com.entsign.app
+        SWIFT_OBJC_BRIDGING_HEADER: Sources/App/EntSign-Bridging-Header.h
+        HEADER_SEARCH_PATHS:
+          - $(SRCROOT)/Sources/CZsign
+          - $(SRCROOT)/Sources/CZsign/common
+          - $(SRCROOT)/Sources/CZsign/third-party/minizip
+          - $(SRCROOT)/Vendor/openssl/include
+        LIBRARY_SEARCH_PATHS:
+          - $(SRCROOT)/Vendor/openssl/lib
+        OTHER_LDFLAGS:
+          - -lssl
+          - -lcrypto
+          - -lz
+        GCC_PREPROCESSOR_DEFINITIONS:
+          - $(inherited)
+          - ZSIGN_VERSION=1.0.0
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
